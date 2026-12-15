@@ -497,6 +497,12 @@ real pipeline, SQLite in a temp directory, `SystemTime` mocked to 2020-01-01Z. P
 when the behaviour is observable over HTTP; several real defects here were only caught by a real
 client (e.g. the V2 feed's XML declaration).
 
+**Every test host must be collectable** (a leaked one costs 10+ MB and, on Linux, inotify instances: 128 per user on a GitHub runner). A timer or
+watcher thread started inside a host captures its execution context and roots it, so `BaGetApplication` disposes its migration container, sets
+`Pooling=False`, turns the configuration watchers off (`hostBuilder:reloadConfigOnChange`; a test about a hand-edited file turns it back on) and wraps the
+web root in `UnwatchedFileProvider`. `BaGet.Tests` then stays below ~2 GB (it used to peak at ~40 GB). `BaGetApplication.cs` is linked into `BaGet.Ha.Tests` and
+`BaGet.Telemetry.Tests`: a new file it needs is linked there too.
+
 **Protocol suites run twice.** `ApiIntegrationTests`, `NuGetClientIntegrationTests`, `NuGetV2ClientIntegrationTests`,
 `BaGetClientIntegrationTests`, `V2FeedIntegrationTests` and `CatalogIntegrationTests` are abstract `…Base` classes taking a
 repository name; the plain class runs them at `/`, `…SecondRepository` at `/r/second/` (relative URIs resolve against
