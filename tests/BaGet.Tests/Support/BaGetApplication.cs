@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Configuration.Json;
 using Microsoft.Extensions.Configuration.Memory;
 using System.Net.Http;
@@ -79,7 +80,11 @@ public class BaGetApplication : WebApplicationFactory<Program>
         var settings = new Dictionary<string, string>
         {
             { "Database:Type", "Sqlite" },
-            { "Database:ConnectionString", $"Data Source={sqlitePath}" },
+            // No pooling: a pool's timer captures the execution context of the host being built and so keeps every test host alive.
+            { "Database:ConnectionString", $"Data Source={sqlitePath};Pooling=False" },
+            // No file watchers: each takes an inotify instance (128 per user on Linux) and a thread that keeps the host alive.
+            // SettingsService reloads the configuration itself after a save.
+            { "hostBuilder:reloadConfigOnChange", "false" },
             { "Storage:Type", "FileSystem" },
             { "Storage:Path", storagePath },
             { "Search:Type", "Database" },
@@ -128,6 +133,8 @@ public class BaGetApplication : WebApplicationFactory<Program>
             .ConfigureServices(services => { })
             .ConfigureServices((context, services) =>
             {
+                context.HostingEnvironment.WebRootFileProvider = new UnwatchedFileProvider(context.HostingEnvironment.WebRootFileProvider);
+
                 // Make time deterministic for testing purposes.
                 var time = new Mock<SystemTime>();
                 time
@@ -153,7 +160,12 @@ public class BaGetApplication : WebApplicationFactory<Program>
                 }
 
                 // Setup the integration test database.
-                var provider = services.BuildServiceProvider();
+                // Disposed, or every test host leaks a whole container (OpenTelemetry's listeners root it). The host registers its
+                // configuration through a factory, so the container would dispose it under the running host: pass it as an instance.
+                var setup = new ServiceCollection();
+                foreach (var descriptor in services) ((ICollection<ServiceDescriptor>)setup).Add(descriptor);
+                setup.Replace(ServiceDescriptor.Singleton<IConfiguration>(context.Configuration));
+                using var provider = setup.BuildServiceProvider();
                 var scopeFactory = provider.GetRequiredService<IServiceScopeFactory>();
 
                 // Ensure the database is created before we run migrations. The migrations

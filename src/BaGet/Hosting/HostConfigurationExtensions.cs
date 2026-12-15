@@ -53,7 +53,8 @@ internal static class HostConfigurationExtensions
         {
             Path = Path.GetFileName(path),
             Optional = true,
-            ReloadOnChange = true,
+            // The framework's switch for the appsettings files, on by default.
+            ReloadOnChange = configuration.GetValue("hostBuilder:reloadConfigOnChange", true),
             FileProvider = new PhysicalFileProvider(directory, ExclusionFilters.None),
         };
 
