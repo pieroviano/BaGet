@@ -39,7 +39,8 @@
 
   <!-- NuGet dependencies shared across projects -->
   <PropertyGroup>
-    <MicrosoftAspNetCorePackageVersion>10.0.13</MicrosoftAspNetCorePackageVersion>
+    <MicrosoftAspNetCorePackageVersion>10.0.16</MicrosoftAspNetCorePackageVersion>
+    <MicrosoftBclCryptographyPackageVersion>10.0.16</MicrosoftBclCryptographyPackageVersion>
 
     <!--
       Entity Framework 10. The MySQL provider is Microting.EntityFrameworkCore.MySql, a maintained fork of
@@ -47,14 +48,14 @@
       [10.0.13, 10.0.999]. Every provider must move together, so each one reads its version from here
       rather than pinning its own.
     -->
-    <MicrosoftEntityFrameworkCorePackageVersion>10.0.13</MicrosoftEntityFrameworkCorePackageVersion>
+    <MicrosoftEntityFrameworkCorePackageVersion>10.0.16</MicrosoftEntityFrameworkCorePackageVersion>
     <!-- Identity's EF stores depend on EF Core, so this tracks the EF version. -->
-    <MicrosoftAspNetCoreIdentityEntityFrameworkCorePackageVersion>10.0.13</MicrosoftAspNetCoreIdentityEntityFrameworkCorePackageVersion>
+    <MicrosoftAspNetCoreIdentityEntityFrameworkCorePackageVersion>10.0.16</MicrosoftAspNetCoreIdentityEntityFrameworkCorePackageVersion>
     <NpgsqlEntityFrameworkCorePackageVersion>10.0.3</NpgsqlEntityFrameworkCorePackageVersion>
     <MicrotingEntityFrameworkCoreMySqlPackageVersion>10.0.13</MicrotingEntityFrameworkCoreMySqlPackageVersion>
 
     <!-- Entity Framework 10 depends on Microsoft.Extensions.* 10.0.x, so lower pins are a downgrade (NU1605). -->
-    <MicrosoftExtensionsPackageVersion>10.0.13</MicrosoftExtensionsPackageVersion>
+    <MicrosoftExtensionsPackageVersion>10.0.16</MicrosoftExtensionsPackageVersion>
     <NuGetPackageVersion>6.10.0</NuGetPackageVersion>
     <!-- SMTP client for BaGet.Identity's email sender; MIT. -->
     <MailKitPackageVersion>4.18.1</MailKitPackageVersion>
@@ -67,7 +68,7 @@
     <SerilogSinksFilePackageVersion>7.0.0</SerilogSinksFilePackageVersion>
     <SerilogSinksEventLogPackageVersion>4.0.0</SerilogSinksEventLogPackageVersion>
     <!-- OpenTelemetry export in the host (src/BaGet) only. 1.20.x depends on Microsoft.Extensions.Options/Configuration 10.0.0, which
-         matches the EF 10 / Microsoft.Extensions 10.0.13 pins.
+         matches the EF 10 / Microsoft.Extensions 10.0.16 pins.
          The 1.13 line avoids that but carries known vulnerabilities (NU1902). The EF Core instrumentation is prerelease only. -->
     <OpenTelemetryPackageVersion>1.20.0</OpenTelemetryPackageVersion>
     <OpenTelemetryEntityFrameworkCorePackageVersion>1.20.0-beta.1</OpenTelemetryEntityFrameworkCorePackageVersion>
@@ -75,9 +76,9 @@
     <!-- Redis for cluster mode (Ha:Enabled), host only (src/BaGet/Ha). Depends on Microsoft.Extensions.Logging.Abstractions >= 6, which the
          9.0.21 pins satisfy (checked: no NU1605/NU1608/NU1107). -->
     <StackExchangeRedisPackageVersion>2.13.17</StackExchangeRedisPackageVersion>
-    <!-- OpenAPI documents (ui, v1, protocols) and the Scalar viewer, in BaGet.Web.V3. OpenApi 10.0.13 = the shared framework / EF pins (no NU1605);
+    <!-- OpenAPI documents (ui, v1, protocols) and the Scalar viewer, in BaGet.Web.V3. OpenApi 10.0.16 = the shared framework / EF pins (no NU1605);
          Scalar 2.17.14 = latest 2.x published at least two weeks before it was chosen (2026-10-06). -->
-    <MicrosoftAspNetCoreOpenApiPackageVersion>10.0.13</MicrosoftAspNetCoreOpenApiPackageVersion>
+    <MicrosoftAspNetCoreOpenApiPackageVersion>10.0.16</MicrosoftAspNetCoreOpenApiPackageVersion>
     <ScalarAspNetCorePackageVersion>2.17.14</ScalarAspNetCorePackageVersion>
   </PropertyGroup>
 
