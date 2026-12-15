@@ -158,7 +158,8 @@ public class LoggingConfigurationTests : IDisposable
     public async Task MinimumLevelsReloadWithoutARestart()
     {
         var logs = new CapturingLoggerProvider();
-        var app = Start(null, logs);
+        // The harness turns the file watchers off; this test is about one.
+        var app = Start(new Dictionary<string, string> { { "hostBuilder:reloadConfigOnChange", "true" } }, logs);
         var logger = app.Services.GetRequiredService<ILogger<LoggingConfigurationTests>>();
         var overrides = app.Services.GetRequiredService<IConfiguration>()[SettingsOverridesStore.PathKey]!;
 
