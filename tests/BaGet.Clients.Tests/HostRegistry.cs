@@ -68,7 +68,8 @@ public sealed class HostRegistry : IAsyncDisposable
     {
         var builder = WebApplication.CreateSlimBuilder();
         builder.Logging.ClearProviders();
-        builder.WebHost.UseUrls("http://0.0.0.0:0");
+        // Not UseUrls: the host's appsettings.json is in the output folder and its Kestrel endpoint (localhost:6060) would win.
+        builder.Configuration["Kestrel:Endpoints:Http:Url"] = "http://0.0.0.0:0";
         var app = builder.Build();
         var queue = new ConcurrentQueue<Recorded>();
 

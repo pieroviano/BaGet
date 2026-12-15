@@ -99,10 +99,23 @@ public sealed class GoogleCloudStreamingTests : StreamingStorageContract
             HttpClientFactory = new NoReuseHttpClientFactory(),
         }.BuildAsync();
 
-        var bucket = "t" + Guid.NewGuid().ToString("N");
+        string bucket;
         using (var admin = await Factory())
         {
-            await admin.CreateBucketAsync("project", bucket, cancellationToken: Token);
+            // It also drops a fresh connection at times; a new name per attempt, since the dropped request may have made the bucket.
+            for (var attempt = 1; ; attempt++)
+            {
+                bucket = "t" + Guid.NewGuid().ToString("N");
+                try
+                {
+                    await admin.CreateBucketAsync("project", bucket, cancellationToken: Token);
+                    break;
+                }
+                catch (HttpRequestException) when (attempt < 5)
+                {
+                    await Task.Delay(200, Token);
+                }
+            }
         }
 
         return new GoogleCloudStorageService(new Snapshot<GoogleCloudStorageOptions>(new GoogleCloudStorageOptions { BucketName = bucket }), Factory);

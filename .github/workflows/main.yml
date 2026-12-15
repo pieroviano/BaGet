@@ -38,7 +38,7 @@ jobs:
     # Directory.Build.props packs every project on build; CI only needs the binaries.
     - name: Build
       run: dotnet build BaGet.sln --no-restore -p:GeneratePackageOnBuild=false
-    # One test project at a time: BaGet.Tests alone needs most of the runner's memory. The runner has
+    # One test project at a time: the runner is small and some tests measure time or memory. It has
     # Docker, so the Testcontainers projects run instead of skipping.
     - name: Test
       run: >-
