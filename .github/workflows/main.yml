@@ -13,9 +13,15 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request cancels its older run; every push to main is tested.
+concurrency:
+  group: build-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
 
     steps:
     - uses: actions/checkout@v7
@@ -32,5 +38,16 @@ jobs:
     # Directory.Build.props packs every project on build; CI only needs the binaries.
     - name: Build
       run: dotnet build BaGet.sln --no-restore -p:GeneratePackageOnBuild=false
+    # One test project at a time: BaGet.Tests alone needs most of the runner's memory. The runner has
+    # Docker, so the Testcontainers projects run instead of skipping.
     - name: Test
-      run: dotnet test BaGet.sln --no-build --verbosity normal
+      run: >-
+        dotnet test --solution BaGet.sln --no-build --max-parallel-test-modules 1
+        --report-xunit-trx --results-directory TestResults --results-directory-layout per-module
+    - name: Upload test results
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: test-results
+        path: TestResults
+        if-no-files-found: ignore

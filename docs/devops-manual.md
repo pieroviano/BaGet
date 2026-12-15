@@ -20,7 +20,7 @@ Build, release, deploy, run and monitor BaGet Extension. Details are in the link
 
 | Workflow | Trigger | Does |
 |---|---|---|
-| `main.yml` (Build) | push / pull request on `main`, manual | Build and test on Ubuntu |
+| `main.yml` (Build) | push / pull request on `main`, manual | Build and test on Ubuntu, one test project at a time, Docker tests included; the `test-results` artifact holds the TRX reports |
 | `docs.yml` (Docs) | push on `main` | `mkdocs build --strict`, deploys to GitHub Pages |
 | `release.yml` (Release) | manual; inputs `releaseVersion`, `packageSource` | `verify` (tests), then in parallel: `BaGet` zip artifact, NuGet packages pushed with `--skip-duplicate`, Docker image to Docker Hub |
 
