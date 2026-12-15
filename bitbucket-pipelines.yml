@@ -16,10 +16,12 @@ pipelines:
             caches:
               - dotnetcore
             script:
-              - REPORTS_PATH=./test-reports/build_${BITBUCKET_BUILD_NUMBER}
-              - dotnet restore
-              - dotnet build --no-restore --configuration Release
-              - dotnet test --no-build --configuration Release --test-adapter-path:. --logger:"junit;LogFilePath=$REPORTS_PATH/junit.xml"
+              - REPORTS_PATH=./test-reports
+              - dotnet restore BaGet.sln
+              # Directory.Build.props packs every project on build; CI only needs the binaries.
+              - dotnet build BaGet.sln --no-restore --configuration Release -p:GeneratePackageOnBuild=false
+              # global.json selects Microsoft.Testing.Platform, which has no VSTest --logger / --test-adapter-path.
+              - dotnet test --solution BaGet.sln --no-build --configuration Release --report-xunit-junit --results-directory "$REPORTS_PATH" --results-directory-layout per-module
         - step:
             name: Lint the code
             caches:
