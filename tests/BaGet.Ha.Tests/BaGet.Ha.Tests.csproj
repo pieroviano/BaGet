@@ -25,6 +25,7 @@
   <ItemGroup>
     <!-- The real-host harness and the two-node cluster, shared with BaGet.Tests. -->
     <Compile Include="..\BaGet.Tests\Support\BaGetApplication.cs" Link="Shared\BaGetApplication.cs" />
+    <Compile Include="..\BaGet.Tests\Support\UnwatchedFileProvider.cs" Link="Shared\UnwatchedFileProvider.cs" />
     <Compile Include="..\BaGet.Tests\Support\ClusterHarness.cs" Link="Shared\ClusterHarness.cs" />
     <Compile Include="..\BaGet.Tests\Support\AdminTestSupport.cs" Link="Shared\AdminTestSupport.cs" />
     <Compile Include="..\BaGet.Tests\Support\ForwardingRemoteHttpClientFactory.cs" Link="Shared\ForwardingRemoteHttpClientFactory.cs" />
